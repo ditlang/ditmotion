@@ -1,0 +1,22 @@
+;; ditmotion / src/camera.dt
+;; Camera transforms, bezier curves, spring physics, and parallax (pure integer, zero float)
+;; Function IDs: f230..f235
+u src/math.dt
+
+;; f230: cam_pan_x(x, offset_x) -> x - offset_x
+f230 ii>i - 0 1
+
+;; f231: cam_shake(frame, amp) -> deterministic shake offset in -amp..amp
+f231 ii>i ~ < 1 #1 #0 - c16 + * 0 #7919 #12345 + * 1 #2 #1 1
+
+;; f232: cam_zoom(coord, center, zoom_1000) -> zoom transform around center (1000=1x, 2000=2x)
+f232 iii>i ~ < 2 #1 0 + 1 K - 0 1 #1000 2
+
+;; f233: bezier_quad(p0, p1, p2, t_0_1000) -> quadratic Bezier interpolation
+f233 iiii>i S L4 c13 3 #0 #1000 S L5 c14 0 1 4 S L6 c14 1 2 4 c14 5 6 4
+
+;; f234: spring_01(t_0_1000) -> damped harmonic spring curve (0 -> overshoot -> settle at 1000)
+f234 i>i S L1 c13 0 #0 #1000 S L2 - #1000 1 S L3 K K 2 2 #1000 2 #1000 S L4 c19 K 1 #540 #1000 - #1000 K 3 4 #1000
+
+;; f235: parallax(x, speed_1000, frame) -> parallax scroll offset
+f235 iii>i + 0 K 2 1 #1000

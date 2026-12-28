@@ -1,0 +1,11 @@
+1
+00:00:00,200 --> 00:00:01,700
+Ditmotion: deterministic motion graphics in pure integer Dit.
+
+2
+00:00:01,850 --> 00:00:03,350
+Zero floats, bit-exact frames, and real-time color grading.
+
+3
+00:00:03,500 --> 00:00:04,900
+Ready for badges, lower-thirds, and subtitle overlays.

@@ -1,0 +1,21 @@
+;; ditmotion / src/blocks.dt
+;; Reusable UI building blocks: pill badge, rounded card border, ticker, split divider, centering
+;; Function IDs: f240..f244
+u src/math.dt
+u src/color.dt
+u src/shapes.dt
+
+;; f240: badge_hit(dx, dy, w, h) -> crisp pill badge mask (1 inside, 0 outside)
+f240 iiii>i ~ = c80 0 1 2 3 #0 #0 S L4 / 3 #2 S L5 ~ < 0 4 - 4 0 ~ > 0 - 2 4 - 0 - 2 4 #0 S L6 - 1 4 ~ > c15 5 6 * 4 4 #0 #1
+
+;; f241: card_border(dx, dy, w, h) -> 1 on rounded border edge, 2 inside, 0 outside
+f241 iiii>i ~ = c81 0 1 2 3 #0 #0 ~ = c81 - 0 #2 - 1 #2 - 2 #4 - 3 #4 #1 #2 #1
+
+;; f242: ticker_offset(x, frame, w) -> scrolling ticker coordinate wrapped to 0..w-1
+f242 iii>i ~ < 2 #1 #0 c16 + 0 * 1 #2 2
+
+;; f243: split_half(x, w, t_0_1000) -> 0 left panel, 1 right panel (animated divider)
+f243 iii>i ~ < 0 K 1 c13 2 #0 #1000 #1000 #0 #1
+
+;; f244: anchor_center(size, container) -> centered top-left coordinate
+f244 ii>i / - 1 0 #2

@@ -1,0 +1,18 @@
+;; ditmotion / src/audio_hq.dt
+;; Pure-Dit 44.1 kHz multi-track PCM WAV synthesizer (44100 Hz, 16-bit mono, 4.0s = 176,400 samples)
+;; Combines harmonic synth chord pad + kick drum + off-beat hi-hat at 120 BPM.
+;; Streams 44-byte RIFF/WAVE header + 352,800 bytes PCM (352,844 bytes total) to stdout via s #1.
+u src/math.dt
+u src/sfx.dt
+;; f210: put_u16_le(buf, off, val)
+f210 iii>i S L3 [ + 0 1 c16 2 #256 S L3 [ + 0 + 1 #1 c16 / 2 #256 #256 #0
+;; f211: put_u32_le(buf, off, val)
+f211 iii>i S L3 c210 0 1 c16 2 #65536 c210 0 + 1 #2 / 2 #65536
+;; f212: emit_wav_header_hq(buf) -> writes 44-byte RIFF/WAVE header for 176,400 16-bit mono @ 44100 Hz
+f212 i>i@n S L1 b 0 "RIFF" S L2 c211 0 #4 #352836 S L1 b + 0 #8 "WAVEfmt " S L2 c211 0 #16 #16 S L2 c210 0 #20 #1 S L2 c210 0 #22 #1 S L2 c211 0 #24 #44100 S L2 c211 0 #28 #88200 S L2 c210 0 #32 #2 S L2 c210 0 #34 #16 S L1 b + 0 #36 "data" S L2 c211 0 #40 #352800 s #1 0 #44
+;; f213: chord_pad_sample(i) -> harmonic synth chord pad progression (C - Am - F - G)
+f213 i>i S L1 / 0 #44100 S L2 c16 0 #44100 S L3 ~ = 1 #0 #262 ~ = 1 #1 #220 ~ = 1 #2 #175 #196 S L3 K * 2 3 #360 #44100 S L4 K c18 3 #500 #1000 S L3 ~ = 1 #0 #330 ~ = 1 #1 #262 ~ = 1 #2 #220 #247 S L3 K * 2 3 #360 #44100 S L4 + 4 K c18 3 #350 #1000 S L3 ~ = 1 #0 #392 ~ = 1 #1 #330 ~ = 1 #2 #262 #294 S L3 K * 2 3 #360 #44100 S L4 + 4 K c18 3 #250 #1000 S L5 ~ < 2 #2205 K 2 #1000 #2205 ~ > 2 #41895 K - #44100 2 #1000 #2205 #1000 K K 4 5 #1000 #6500 #1000
+;; f214: sample_at_hq(i) -> multi-track mix (pad + 120 BPM kick + off-beat hi-hat), clamped to s16
+f214 i>i S L1 c213 0 S L2 c221 c16 0 #22050 #44100 S L3 c222 c16 + 0 #11025 #22050 #44100 c13 + + 1 2 3 - #0 #32767 #32767
+;; f0: write 44-byte header + 441 chunks of 400 samples (800 bytes each = 352,800 bytes PCM)
+f0 >v@in S L0 H#1024 S L1 c212 0 S L2 #0 W < 2 #176400 S L3 #0 S W < 3 #400 S L4 c214 + 2 3 S L5 ~ < 4 #0 + 4 #65536 4 S L6 c210 0 * 3 #2 5 L3 + 3 #1 S L7 s #1 0 #800 L2 + 2 #400

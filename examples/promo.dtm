@@ -1,0 +1,32 @@
+{
+  "width": 320,
+  "height": 180,
+  "fps": 30,
+  "duration": 6,
+  "bg": "#0b0f1e",
+  "bg2": "#1e1b4b",
+  "accent": "#38bdf8",
+  "scenes": [
+    {
+      "title": "DITMOTION",
+      "subtitle": "DECLARATIVE DSL",
+      "duration": 2,
+      "style": "orb",
+      "color": "#38bdf8"
+    },
+    {
+      "title": "FAST PURE DIT",
+      "subtitle": "ZERO FLOATS",
+      "duration": 2,
+      "style": "bars",
+      "color": "#34d399"
+    },
+    {
+      "title": "SHIP IT",
+      "subtitle": "TINY NATIVE BIN",
+      "duration": 2,
+      "style": "card",
+      "color": "#f472b6"
+    }
+  ]
+}

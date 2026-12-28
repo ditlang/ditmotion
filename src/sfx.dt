@@ -1,0 +1,14 @@
+;; ditmotion / src/sfx.dt
+;; Pure-Dit reusable SFX & beat-sync helpers (function IDs f220..f224)
+;; Uses c11 (max), c13 (clamp), c16 (rem), c18 (sin_wave) from src/math.dt.
+u src/math.dt
+;; f220: beat_pulse(frame, fps, bpm) -> 0..1000 decaying pulse every beat
+f220 iii>i S L3 * c11 1 #1 #60 S L4 c16 * 0 2 3 S L5 K 4 #1000 3 S L6 - #1000 5 K 6 6 #1000
+;; f221: sfx_kick(sample_idx, sample_rate) -> signed 16-bit kick drum punch sample
+f221 ii>i S L2 c11 1 #1 S L3 c11 / 2 #4 #1 ~ < 0 #0 #0 ~ < 0 3 S L4 K 0 #1000 3 S L5 - #1000 4 S L6 K 5 5 #1000 S L7 - #150 K 4 #50 #1000 S L5 K * 0 7 #360 2 K K c18 5 6 #1000 #14000 #1000 #0
+;; f222: sfx_hihat(sample_idx, sample_rate) -> deterministic noise hi-hat tick sample
+f222 ii>i S L2 c11 1 #1 S L3 c11 / 2 #20 #1 ~ < 0 #0 #0 ~ < 0 3 S L4 K 0 #1000 3 S L5 - #1000 4 S L6 K K 5 5 #1000 5 #1000 S L7 c16 * + 0 #1 #4099 #65521 S L5 - c16 * + 7 * 0 #17 #1009 #2001 #1000 K K 5 6 #1000 #5000 #1000 #0
+;; f223: sfx_whoosh(t_0_1000, sample_idx) -> smooth bandpass-ish noise swoosh for scene transitions
+f223 ii>i S L2 c13 0 #0 #1000 S L3 c18 K 2 #180 #1000 S L4 c16 * + 1 #1 #4099 #65521 S L5 - c16 * + 4 * 1 #13 #1009 #2001 #1000 S L6 c16 K 1 + #4 K 2 #16 #1000 #100 #360 S L7 + K 5 #600 #1000 K c18 6 #400 #1000 K K 7 3 #1000 #8000 #1000
+;; f224: sfx_pop(sample_idx, sample_rate) -> crisp UI pop/click blip
+f224 ii>i S L2 c11 1 #1 S L3 c11 / 2 #25 #1 ~ < 0 #0 #0 ~ < 0 3 S L4 K 0 #1000 3 S L5 - #1000 4 S L6 K 5 5 #1000 S L7 + #400 K 4 #450 #1000 S L5 K * 0 7 #360 2 K K c18 5 6 #1000 #10000 #1000 #0
