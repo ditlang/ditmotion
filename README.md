@@ -62,19 +62,16 @@ Instead of writing HTML/CSS/JS and driving headless Chromium + Node.js, **ditmot
 | :---: | :---: |
 | ![Social Reel](docs/social_reel.png) | ![Pricing Cards](docs/pricing_card.png) |
 
-## New Pro Modules & Tooling
+## Pure-Dit Modules & Tooling (Zero Python)
 
-- **Declarative `.dtm` DSL & Dynamic Props (`tools/dtm_compile.py`)**: author JSON compositions (`examples/hello.dtm`, `examples/promo.dtm`) and override `--set title=...`, `--set accent=#...`, `--width`, `--height`, `--fps` at compile time.
-- **Color Grading & Overlay Pipeline (`src/grade.dt`, `tools/overlay.py`, `examples/sample.srt`)**: pure-Dit grading (`brightness`, `contrast`, `grayscale`, `warm`, `cool`, `cinema`, `chroma_key`) plus CLI overlays for SRT subtitles, badges, and lower thirds on existing MP4 footage.
+- **Color Grading (`src/grade.dt`)**: pure-Dit grading (`brightness`, `contrast`, `grayscale`, `warm`, `cool`, `cinema`, `chroma_key`).
 - **44.1 kHz HQ Audio & SFX (`src/audio_hq.dt`, `src/sfx.dt`)**: pure-Dit **44.1 kHz 16-bit PCM WAV** synth (`17.7 KB` binary) with `C–Am–F–G` pad, 120 BPM kick, off-beat hi-hat, whoosh, pop SFX, and `beat_pulse` visual sync.
 - **Camera, Physics & UI Blocks (`src/camera.dt`, `src/blocks.dt`)**: pan, zoom, shake, quadratic Bézier, cubic-damped spring (`spring_01`), parallax, pill badge, glowing rounded card border, ticker, split panel, and centering helper.
-- **Live Preview Studio (`tools/studio.py`)**: zero-dependency dark-mode HTTP preview server with HTTP `Range` scrubbing, `-1f`/`+1f` frame step, speed control, composition switcher, and auto-reload banner.
-- **Visual Regression Diff (`tools/diff.py`)**: deterministic `ffprobe` + `ffmpeg` PSNR/SSIM video comparison with `--json` output.
-- **AI Agent Skill (`skills/ditmotion/SKILL.md`)**: quickstart reference for coding agents authoring and verifying `ditmotion` videos.
 - **Zero-Python Pure-Dit Tooling (`tools/*.dt`)**:
-  - `tools/studio.dt` (`./ditmotion studio-dit`) — **17 KB** native ARM64 HTTP/1.1 preview server (`http://127.0.0.1:8765`).
-  - `tools/diff.dt` (`./ditmotion diff-dit`) — **16 KB** FNV-1a deterministic stream checksum & byte counter.
-  - `tools/grade_cli.dt` (`./ditmotion grade-dit <in.mp4> <out.mp4>`) — **18 KB** streaming PPM `P6` cinematic color-grading filter.
+  - `tools/studio.dt` (`./ditmotion studio`) — **17 KB** native ARM64 HTTP/1.1 preview server (`http://127.0.0.1:8765`).
+  - `tools/diff.dt` (`./ditmotion diff`) — **16 KB** FNV-1a deterministic stream checksum & byte counter.
+  - `tools/grade_cli.dt` (`./ditmotion grade <in.mp4> <out.mp4>`) — **18 KB** streaming PPM `P6` cinematic color-grading filter.
+- **AI Agent Skill (`skills/ditmotion/SKILL.md`)**: quickstart reference for coding agents authoring and verifying `ditmotion` videos.
 
 ## Features
 

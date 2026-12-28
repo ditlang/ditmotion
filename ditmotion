@@ -81,36 +81,20 @@ EOF
     echo "rendered hq audio: $OUT"
     ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,sample_rate,channels -of default=noprint_wrappers=1 "$OUT"
     ;;
-  dtm)
-    if [ "$#" -lt 2 ]; then
-      echo "usage: ./ditmotion dtm <input.dtm> <output.dt> [--set key=val ...] [--width W] [--height H] [--fps F]" >&2
-      exit 1
-    fi
-    python3 tools/dtm_compile.py "$@"
-    ;;
-  overlay)
-    python3 tools/overlay.py "$@"
-    ;;
   studio)
-    python3 tools/studio.py "$@"
-    ;;
-  diff)
-    python3 tools/diff.py "$@"
-    ;;
-  studio-dit)
     mkdir -p build
     "$DIT_BIN" build tools/studio.dt build/ditstudio
     echo "serving pure-Dit studio at http://127.0.0.1:8765 (Ctrl+C to stop)"
     exec build/ditstudio
     ;;
-  diff-dit)
+  diff)
     mkdir -p build
     "$DIT_BIN" build tools/diff.dt build/ditdiff >/dev/null
     build/ditdiff
     ;;
-  grade-dit)
+  grade)
     if [ "$#" -lt 2 ]; then
-      echo "usage: ./ditmotion grade-dit <input.mp4> <output.mp4>" >&2
+      echo "usage: ./ditmotion grade <input.mp4> <output.mp4>" >&2
       exit 1
     fi
     mkdir -p build "$(dirname "$2")"
@@ -224,13 +208,9 @@ Usage:
   ./ditmotion test                           Run 59/59 deterministic pure-Dit unit assertions
   ./ditmotion audio [out.wav]                Synthesize 5.0s PCM WAV soundtrack in pure Dit (8 kHz)
   ./ditmotion audio-hq [out.wav]             Synthesize 4.0s HQ PCM WAV + kick/hi-hat (44.1 kHz)
-  ./ditmotion dtm <in.dtm> <out.dt> [opts]   Compile declarative .dtm DSL (with --set overrides)
-  ./ditmotion overlay [opts]                 Apply SRT subtitles, color grade, or badge via ffmpeg
-  ./ditmotion studio [--video F] [--port P]  Launch dark-mode HTML5 live preview studio
-  ./ditmotion studio-dit                     Launch 17 KB pure-Dit HTTP studio (no Python)
-  ./ditmotion diff <base.mp4> <curr.mp4>     Run deterministic PSNR/SSIM visual regression diff
-  ./ditmotion diff-dit                       Compute pure-Dit FNV-1a stream checksum from stdin
-  ./ditmotion grade-dit <in.mp4> <out.mp4>   Apply pure-Dit cinema grade via ffmpeg pipe
+  ./ditmotion studio                         Launch 17 KB pure-Dit HTTP studio (port 8765)
+  ./ditmotion diff                           Compute pure-Dit FNV-1a stream checksum from stdin
+  ./ditmotion grade <in.mp4> <out.mp4>       Apply pure-Dit cinema grade via ffmpeg pipe
   ./ditmotion build [comp|src] [out]         Compile a composition to a native binary
   ./ditmotion render [out] [comp|src] [opts] Render MP4 (--hd=1280x720, --gif, --audio)
   ./ditmotion render-all                     Build and render all 10 compositions into build/
