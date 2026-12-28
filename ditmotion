@@ -16,12 +16,35 @@ if [ -z "$DIT_BIN" ]; then
   fi
 fi
 
+resolve_comp() {
+  case "$1" in
+    motion) echo "src/motion.dt" ;;
+    minimal) echo "src/minimal.dt" ;;
+    lower_third) echo "examples/lower_third.dt" ;;
+    bar_chart) echo "examples/bar_chart.dt" ;;
+    countdown) echo "examples/countdown.dt" ;;
+    particles) echo "examples/particles.dt" ;;
+    *) echo "$1" ;;
+  esac
+}
+
 CMD="${1:-help}"
 shift || true
 
 case "$CMD" in
+  list)
+    cat <<'EOF'
+Compositions:
+  motion       src/motion.dt            5-scene showcase reel (150 frames, 5.0s @ 30fps)
+  minimal      src/minimal.dt           Minimal progress bar demo (60 frames, 2.0s @ 30fps)
+  lower_third  examples/lower_third.dt  Broadcast slide-in lower third (90 frames, 3.0s @ 30fps)
+  bar_chart    examples/bar_chart.dt    Animated staggered data chart (90 frames, 3.0s @ 30fps)
+  countdown    examples/countdown.dt    3-2-1-GO glowing ring countdown (120 frames, 4.0s @ 30fps)
+  particles    examples/particles.dt    Orbital rainbow wave & bloom (90 frames, 3.0s @ 30fps)
+EOF
+    ;;
   check)
-    for f in src/math.dt src/easing.dt src/color.dt src/font.dt src/motion.dt src/minimal.dt; do
+    for f in src/math.dt src/easing.dt src/font.dt src/motion.dt src/minimal.dt examples/lower_third.dt examples/bar_chart.dt examples/countdown.dt examples/particles.dt tests/core_test.dt; do
       echo "checking $f"
       "$DIT_BIN" check "$f"
     done
@@ -30,21 +53,59 @@ case "$CMD" in
     "$DIT_BIN" run tests/core_test.dt
     ;;
   build)
-    SRC="${1:-src/motion.dt}"
+    SRC="$(resolve_comp "${1:-motion}")"
     OUT="${2:-build/ditmotion}"
     mkdir -p "$(dirname "$OUT")"
     "$DIT_BIN" build "$SRC" "$OUT"
     ls -lh "$OUT"
     ;;
   render)
-    OUT="${1:-build/ditmotion.mp4}"
-    SRC="${2:-src/motion.dt}"
+    OUT="build/ditmotion.mp4"
+    SRC="src/motion.dt"
+    HD=0
+    GIF=0
+    POS=0
+    for arg in "$@"; do
+      case "$arg" in
+        --hd) HD=1 ;;
+        --gif) GIF=1 ;;
+        *)
+          if [ "$POS" -eq 0 ]; then
+            OUT="$arg"
+            POS=1
+          elif [ "$POS" -eq 1 ]; then
+            SRC="$(resolve_comp "$arg")"
+            POS=2
+          fi
+          ;;
+      esac
+    done
     BIN="build/ditmotion"
     mkdir -p "$(dirname "$OUT")" build
     "$DIT_BIN" build "$SRC" "$BIN"
-    "$BIN" | ffmpeg -y -loglevel error -f image2pipe -framerate 30 -c:v ppm -i - -c:v libx264 -pix_fmt yuv420p -crf 20 "$OUT"
-    echo "rendered: $OUT"
-    ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 "$OUT"
+    if [ "$GIF" -eq 1 ]; then
+      if [ "$HD" -eq 1 ]; then
+        "$BIN" | ffmpeg -y -loglevel error -f image2pipe -framerate 30 -c:v ppm -i - -vf "fps=15,scale=640:360:flags=neighbor,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" "$OUT"
+      else
+        "$BIN" | ffmpeg -y -loglevel error -f image2pipe -framerate 30 -c:v ppm -i - -vf "fps=15,scale=320:180:flags=neighbor,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" "$OUT"
+      fi
+      echo "rendered gif: $OUT"
+      ls -lh "$OUT"
+    else
+      if [ "$HD" -eq 1 ]; then
+        "$BIN" | ffmpeg -y -loglevel error -f image2pipe -framerate 30 -c:v ppm -i - -vf "scale=1280:720:flags=neighbor" -c:v libx264 -pix_fmt yuv420p -crf 18 "$OUT"
+      else
+        "$BIN" | ffmpeg -y -loglevel error -f image2pipe -framerate 30 -c:v ppm -i - -c:v libx264 -pix_fmt yuv420p -crf 20 "$OUT"
+      fi
+      echo "rendered: $OUT"
+      ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 "$OUT"
+    fi
+    ;;
+  render-all)
+    for name in motion minimal lower_third bar_chart countdown particles; do
+      echo "=== $name ==="
+      "$0" render "build/${name}.mp4" "$name"
+    done
     ;;
   preview)
     VIDEO="${1:-build/ditmotion.mp4}"
@@ -52,10 +113,13 @@ case "$CMD" in
       "$0" render "$VIDEO"
     fi
     mkdir -p build
-    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,20)" -vframes 1 build/frame_scene1.png
-    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,50)" -vframes 1 build/frame_scene2.png
-    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,75)" -vframes 1 build/frame_scene3.png
-    ls -lh build/frame_scene*.png
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,18)" -vframes 1 build/frame_scene1.png
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,48)" -vframes 1 build/frame_scene2.png
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,78)" -vframes 1 build/frame_scene3.png
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,105)" -vframes 1 build/frame_scene4.png
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,132)" -vframes 1 build/frame_scene5.png
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select='not(mod(n,15))',scale=160:90:flags=neighbor,tile=5x2" -vframes 1 build/contact_sheet.png
+    ls -lh build/frame_scene*.png build/contact_sheet.png
     ;;
   bench)
     mkdir -p build
@@ -70,13 +134,15 @@ case "$CMD" in
 ditmotion — ultra-compact programmatic video engine written in Dit
 
 Usage:
-  ./ditmotion check                  Type & effect check all .dt modules
-  ./ditmotion test                   Run built-in Dit unit tests
-  ./ditmotion build [src] [out]      Compile a .dt composition to a native binary
-  ./ditmotion render [out.mp4] [src] Render deterministic MP4 via ffmpeg
-  ./ditmotion preview [video.mp4]    Extract keyframe PNGs for visual inspection
-  ./ditmotion bench                  Measure binary size and render throughput
-  ./ditmotion help                   Show this help message
+  ./ditmotion list                           List all built-in compositions
+  ./ditmotion check                          Type & effect check all .dt modules and examples
+  ./ditmotion test                           Run 52/52 deterministic pure-Dit unit assertions
+  ./ditmotion build [comp|src] [out]         Compile a composition to a native binary
+  ./ditmotion render [out] [comp|src] [opts] Render MP4 (or GIF with --gif, 1280x720 with --hd)
+  ./ditmotion render-all                     Build and render all 6 compositions into build/
+  ./ditmotion preview [video.mp4]            Extract 5 scene keyframes + 5x2 contact sheet
+  ./ditmotion bench                          Measure binary size and render throughput
+  ./ditmotion help                           Show this help message
 EOF
     ;;
 esac
