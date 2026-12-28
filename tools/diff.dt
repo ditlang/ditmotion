@@ -1,0 +1,4 @@
+;; ditmotion / tools/diff.dt
+;; Pure-Dit deterministic stream checksum & byte counter (FNV-1a 32-bit, zero Python)
+;; Usage: ./build/ditmotion | ./build/ditdiff
+f0 >v@i S L0 #2166136261 S L1 #0 S L2 q S W > 2 #-1 S L0 * + 0 2 #16777619 S L1 + 1 #1 L2 q S P"bytes=" S p 1 S P"fnv1a=" p 0

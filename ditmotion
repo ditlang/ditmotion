@@ -97,6 +97,27 @@ EOF
   diff)
     python3 tools/diff.py "$@"
     ;;
+  studio-dit)
+    mkdir -p build
+    "$DIT_BIN" build tools/studio.dt build/ditstudio
+    echo "serving pure-Dit studio at http://127.0.0.1:8765 (Ctrl+C to stop)"
+    exec build/ditstudio
+    ;;
+  diff-dit)
+    mkdir -p build
+    "$DIT_BIN" build tools/diff.dt build/ditdiff >/dev/null
+    build/ditdiff
+    ;;
+  grade-dit)
+    if [ "$#" -lt 2 ]; then
+      echo "usage: ./ditmotion grade-dit <input.mp4> <output.mp4>" >&2
+      exit 1
+    fi
+    mkdir -p build "$(dirname "$2")"
+    "$DIT_BIN" build tools/grade_cli.dt build/ditgrade
+    ffmpeg -y -loglevel error -i "$1" -f image2pipe -c:v ppm - | build/ditgrade | ffmpeg -y -loglevel error -f image2pipe -framerate 30 -c:v ppm -i - -c:v libx264 -pix_fmt yuv420p -crf 20 "$2"
+    echo "graded (pure Dit): $2"
+    ;;
   test)
     "$DIT_BIN" run tests/core_test.dt
     ;;
@@ -206,7 +227,10 @@ Usage:
   ./ditmotion dtm <in.dtm> <out.dt> [opts]   Compile declarative .dtm DSL (with --set overrides)
   ./ditmotion overlay [opts]                 Apply SRT subtitles, color grade, or badge via ffmpeg
   ./ditmotion studio [--video F] [--port P]  Launch dark-mode HTML5 live preview studio
+  ./ditmotion studio-dit                     Launch 17 KB pure-Dit HTTP studio (no Python)
   ./ditmotion diff <base.mp4> <curr.mp4>     Run deterministic PSNR/SSIM visual regression diff
+  ./ditmotion diff-dit                       Compute pure-Dit FNV-1a stream checksum from stdin
+  ./ditmotion grade-dit <in.mp4> <out.mp4>   Apply pure-Dit cinema grade via ffmpeg pipe
   ./ditmotion build [comp|src] [out]         Compile a composition to a native binary
   ./ditmotion render [out] [comp|src] [opts] Render MP4 (--hd=1280x720, --gif, --audio)
   ./ditmotion render-all                     Build and render all 10 compositions into build/

@@ -1,0 +1,19 @@
+;; ditmotion / tools/grade_cli.dt
+;; Pure-Dit streaming PPM P6 color-grading filter (stdin -> stdout, zero Python)
+;; Usage: ffmpeg -i in.mp4 -f image2pipe -c:v ppm - | ./build/grade_cli | ffmpeg -f image2pipe -c:v ppm -i - out.mp4
+;; Applies src/grade.dt f205 (cinematic teal-orange look) to every pixel in every frame.
+u src/math.dt
+u src/color.dt
+u src/grade.dt
+
+;; f250: read one decimal integer from stdin ending on whitespace; returns -1 on EOF
+f250 >i@i S L0 q S W = 0 #32 L0 q S W = 0 #10 L0 q S W = 0 #13 L0 q ~ < 0 #0 #-1 S L1 #0 S W > 0 #47 S L1 + * 1 #10 - 0 #48 L0 q 1
+
+;; f251: copy header "P6\n" check; returns 1 if P6 frame present, 0 on EOF
+f251 >i@i S L0 q ~ < 0 #0 #0 S L1 q ~ = 0 #80 ~ = 1 #54 #1 #0 #0
+
+;; f252: process one frame of w*h pixels using reusable 3-byte RGB buffer
+f252 iii>i@in S L3 * 1 2 S L4 #0 S W < 4 3 S L5 q S L6 q S L7 q S L5 c205 c30 5 6 7 S [ + 0 #0 c31 5 S [ + 0 #1 c32 5 S [ + 0 #2 c33 5 S L5 s #1 0 #3 L4 + 4 #1 #0
+
+;; f0: loop over all P6 frames on stdin, grade every pixel with f205, emit P6 on stdout
+f0 >v@in S L0 H#16 S L1 #1 W = 1 #1 S L2 c251 ~ = 2 #0 L1 #0 S L3 c250 S L4 c250 S L5 c250 S P"P6\n" S p 3 S p 4 S P"255\n" L6 c252 0 3 4
