@@ -8,7 +8,16 @@ Instead of writing HTML/CSS/JS and driving headless Chromium + Node.js, **ditmot
 
 960 frames (32.0s @ 30fps, rendered to **1280×720 HD MP4 + looped pure-Dit AAC soundtrack**, 1.3 MB, 52 KB binary):
 
+[![Ditlang 32-second promo pitch video (click for full HD MP4 with audio)](docs/ditlang_pitch.gif)](docs/ditlang_pitch.mp4)
+
+▶️ **[Play / Download Full HD MP4 with Audio (`ditlang_pitch.mp4`, 1280×720, 1.3 MB)](docs/ditlang_pitch.mp4)** · [Raw MP4](https://github.com/ditlang/ditmotion/raw/main/docs/ditlang_pitch.mp4)
+
+<details>
+<summary>View 4×2 Contact Sheet</summary>
+
 ![ditlang 32-second promotional pitch contact sheet](docs/ditlang_pitch_sheet.png)
+
+</details>
 
 ```sh
 ./ditmotion render build/ditlang_pitch.mp4 ditlang_pitch --hd --audio
@@ -16,9 +25,18 @@ Instead of writing HTML/CSS/JS and driving headless Chromium + Node.js, **ditmot
 
 ## 8-Scene Mega Demo (`examples/mega_demo.dt`)
 
-240 frames (8.0s @ 30fps, rendered to **1280×720 HD MP4 + looped pure-Dit AAC soundtrack** in ~12s):
+240 frames (8.0s @ 30fps, rendered to **1280×720 HD MP4 + looped pure-Dit AAC soundtrack**, 858 KB):
+
+[![ditmotion 8-scene mega demo video (click for full HD MP4 with audio)](docs/mega_demo.gif)](docs/mega_demo.mp4)
+
+▶️ **[Play / Download Full HD MP4 with Audio (`mega_demo.mp4`, 1280×720, 858 KB)](docs/mega_demo.mp4)** · [Raw MP4](https://github.com/ditlang/ditmotion/raw/main/docs/mega_demo.mp4)
+
+<details>
+<summary>View 4×2 Contact Sheet</summary>
 
 ![ditmotion 8-scene mega demo contact sheet](docs/mega_demo_sheet.png)
+
+</details>
 
 ```sh
 ./ditmotion render build/mega_demo.mp4 mega_demo --hd --audio

@@ -1,5 +1,6 @@
 build/
 *.mp4
+!docs/*.mp4
 *.o
 *.s
 *.dylib
