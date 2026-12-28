@@ -1,0 +1,13 @@
+;; ditmotion / examples/transitions.dt
+;; 4-transition showcase: crossfade, diagonal wipe, circular iris, blinds (120 frames, 4.0s @ 30fps)
+u src/math.dt
+u src/easing.dt
+u src/color.dt
+u src/font.dt
+u src/shapes.dt
+u src/fx.dt
+f50 iii>i ~ = 2 #0 c35 c30 #14 #24 #58 c30 #56 #189 #248 K 1 #255 #180 ~ = 2 #1 c35 c30 #22 #18 #48 c30 #244 #114 #182 K 1 #255 #180 ~ = 2 #2 c35 c30 #10 #32 #34 c30 #52 #211 #153 K 1 #255 #180 ~ = 2 #3 c35 c30 #38 #20 #16 c30 #251 #191 #36 K 1 #255 #180 c35 c30 #18 #24 #46 c30 #167 #139 #250 K 1 #255 #180
+f51 iii>i ~ = c96 - 0 #160 - 1 #90 #36 #1 c30 #248 #250 #255 ~ = c94 0 1 2 #1 c37 c50 0 1 2 #235 c37 c50 0 1 2 #195
+f53 iii>i S L4 / 2 #30 S L5 c25 K c16 2 #30 #1000 #29 S L6 c51 0 1 4 S L7 c51 0 1 + 4 #1 ~ = 4 #0 c35 6 7 K 5 #255 #1000 ~ = 4 #1 ~ = c87 0 1 5 #320 #1 7 6 ~ = 4 #2 ~ = c95 - 0 #160 - 1 #90 5 #190 #1 7 6 ~ = c97 1 5 #10 #1 7 6
+f57 ii>i@n S L2 #0 S W < 2 #180 S L3 #0 S W < 3 #320 S L4 c53 3 2 1 S L5 * 3 #3 S L6 [ + 0 5 c31 4 S L6 [ + 0 + 5 #1 c32 4 S L6 [ + 0 + 5 #2 c33 4 L3 + 3 #1 S L7 s #1 0 #960 L2 + 2 #1 #0
+f0 >v@in S L0 H#1024 S L1 #0 W < 1 #120 S P"P6\n320 180\n255\n" S L2 c57 0 1 L1 + 1 #1

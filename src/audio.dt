@@ -1,0 +1,15 @@
+;; ditmotion / src/audio.dt
+;; Pure-Dit PCM WAV audio synthesizer (8000 Hz, 16-bit mono, 5.0 seconds = 40,000 samples)
+;; Generates a clean harmonic synth chord progression + soft countdown/transition blips.
+;; Streams RIFF/WAVE header + PCM chunks directly to stdout via s #1.
+u src/math.dt
+;; f100: put_u16_le(buf, off, val)
+f100 iii>i S L3 [ + 0 1 c16 2 #256 S L3 [ + 0 + 1 #1 c16 / 2 #256 #256 #0
+;; f101: put_u32_le(buf, off, val)
+f101 iii>i S L3 c100 0 1 c16 2 #65536 c100 0 + 1 #2 / 2 #65536
+;; f102: emit_wav_header(buf) -> writes 44-byte RIFF/WAVE header for 40,000 16-bit mono @ 8000 Hz
+f102 i>i@n S L1 b 0 "RIFF" S L2 c101 0 #4 #80036 S L1 b + 0 #8 "WAVEfmt " S L2 c101 0 #16 #16 S L2 c100 0 #20 #1 S L2 c100 0 #22 #1 S L2 c101 0 #24 #8000 S L2 c101 0 #28 #16000 S L2 c100 0 #32 #2 S L2 c100 0 #34 #16 S L1 b + 0 #36 "data" S L2 c101 0 #40 #80000 s #1 0 #44
+;; f103: sample_at(i) -> signed 16-bit sample (-32767..32767)
+f103 i>i S L1 / 0 #8000 S L2 ~ = 1 #0 #220 ~ = 1 #1 #277 ~ = 1 #2 #330 ~ = 1 #3 #392 #440 S L3 K * 0 2 #360 #8000 S L4 c18 3 S L5 c18 * 3 #2 S L6 + K 4 #4800 #1000 K 5 #1600 #1000 S L7 c16 0 #8000 ~ < 7 #1000 K 6 7 #1000 ~ > 7 #7000 K 6 - #8000 7 #1000 6
+;; f0: write header + 200 chunks of 200 samples (400 bytes each = 80,000 bytes PCM)
+f0 >v@in S L0 H#512 S L1 c102 0 S L2 #0 W < 2 #40000 S L3 #0 S W < 3 #200 S L4 c103 + 2 3 S L5 ~ < 4 #0 + 4 #65536 4 S L6 c100 0 * 3 #2 5 L3 + 3 #1 S L7 s #1 0 #400 L2 + 2 #200

@@ -1,0 +1,13 @@
+;; ditmotion / examples/starfield.dt
+;; Parallax starfield warp with nebula glow and crisp title (90 frames, 3.0s @ 30fps)
+u src/math.dt
+u src/easing.dt
+u src/color.dt
+u src/font.dt
+u src/shapes.dt
+u src/fx.dt
+f58 i>i ~ = 0 #0 #83 ~ = 0 #1 #80 ~ = 0 #2 #65 ~ = 0 #3 #67 ~ = 0 #4 #69 #0
+f50 ii>i ~ < 0 #104 #0 ~ > 0 #216 #0 ~ < 1 #76 #0 ~ > 1 #95 #0 S L2 / - 0 #104 #24 S L3 / - c16 - 0 #104 #24 #1 #4 S L4 / - 1 #76 #4 ~ > 3 #4 #0 c42 c58 2 3 4
+f53 iii>i S L3 c35 c30 #4 #6 #14 c30 #16 #10 #34 K 1 #255 #180 S L3 c36 3 c30 #56 #189 #248 K c84 - 0 #160 - 1 #130 #90 #70 #255 S L3 c36 3 c30 #167 #139 #250 K c84 - 0 #80 - 1 #50 #65 #60 #255 S L4 c93 0 1 2 S L3 ~ > 4 #0 c36 3 c30 #220 #235 #255 4 3 S L3 ~ = c50 0 1 #1 c35 3 c30 #248 #250 #255 #240 3 S L5 c91 0 1 2 c37 c36 3 c30 #20 #20 #30 c13 + 5 #12 #0 #255 c86 0 1 #320 #180
+f57 ii>i@n S L2 #0 S W < 2 #180 S L3 #0 S W < 3 #320 S L4 c53 3 2 1 S L5 * 3 #3 S L6 [ + 0 5 c31 4 S L6 [ + 0 + 5 #1 c32 4 S L6 [ + 0 + 5 #2 c33 4 L3 + 3 #1 S L7 s #1 0 #960 L2 + 2 #1 #0
+f0 >v@in S L0 H#1024 S L1 #0 W < 1 #90 S P"P6\n320 180\n255\n" S L2 c57 0 1 L1 + 1 #1
