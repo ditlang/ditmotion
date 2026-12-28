@@ -29,6 +29,7 @@ resolve_comp() {
     terminal) echo "examples/terminal.dt" ;;
     transitions) echo "examples/transitions.dt" ;;
     mega_demo) echo "examples/mega_demo.dt" ;;
+    ditlang_pitch) echo "examples/ditlang_pitch.dt" ;;
     *) echo "$1" ;;
   esac
 }
@@ -50,7 +51,8 @@ Compositions:
   starfield    examples/starfield.dt    Parallax starfield warp & nebula (90 frames, 3.0s @ 30fps)
   terminal     examples/terminal.dt     macOS-style AI coding terminal reveal (90 frames, 3.0s @ 30fps)
   transitions  examples/transitions.dt  4-transition showcase: fade/wipe/iris/blinds (120 frames, 4.0s @ 30fps)
-  mega_demo    examples/mega_demo.dt    8-scene mega animation showcase (240 frames, 8.0s @ 30fps)
+  mega_demo     examples/mega_demo.dt     8-scene mega animation showcase (240 frames, 8.0s @ 30fps)
+  ditlang_pitch examples/ditlang_pitch.dt 32s Ditlang promo pitch video (960 frames, 32.0s @ 30fps)
 
 Audio:
   src/audio.dt                          Pure-Dit PCM WAV synth (8000 Hz, 16-bit mono, 5.0s)

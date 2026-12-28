@@ -4,6 +4,16 @@ An ultra-compact, deterministic programmatic video **and audio** engine written 
 
 Instead of writing HTML/CSS/JS and driving headless Chromium + Node.js, **ditmotion** compiles your composition straight to a tiny **native binary (~17–22 KB)** that evaluates every frame and audio sample with pure fixed-point integer math and streams directly into `ffmpeg` to produce MP4 (H.264 + AAC) or GIF output.
 
+## 32-Second Ditlang Promo Pitch (`examples/ditlang_pitch.dt`)
+
+960 frames (32.0s @ 30fps, rendered to **1280×720 HD MP4 + looped pure-Dit AAC soundtrack**, 1.3 MB, 52 KB binary):
+
+![ditlang 32-second promotional pitch contact sheet](docs/ditlang_pitch_sheet.png)
+
+```sh
+./ditmotion render build/ditlang_pitch.mp4 ditlang_pitch --hd --audio
+```
+
 ## 8-Scene Mega Demo (`examples/mega_demo.dt`)
 
 240 frames (8.0s @ 30fps, rendered to **1280×720 HD MP4 + looped pure-Dit AAC soundtrack** in ~12s):
