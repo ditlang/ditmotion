@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+
+DIT_BIN="${DIT:-}"
+if [ -z "$DIT_BIN" ]; then
+  if command -v dit >/dev/null 2>&1; then
+    DIT_BIN="$(command -v dit)"
+  elif [ -x "$ROOT/../Dit/dit" ]; then
+    DIT_BIN="$ROOT/../Dit/dit"
+  else
+    echo "error: dit compiler not found. Set DIT=/path/to/dit" >&2
+    exit 1
+  fi
+fi
+
+CMD="${1:-help}"
+shift || true
+
+case "$CMD" in
+  check)
+    for f in src/math.dt src/easing.dt src/color.dt src/font.dt src/motion.dt src/minimal.dt; do
+      echo "checking $f"
+      "$DIT_BIN" check "$f"
+    done
+    ;;
+  test)
+    "$DIT_BIN" run tests/core_test.dt
+    ;;
+  build)
+    SRC="${1:-src/motion.dt}"
+    OUT="${2:-build/ditmotion}"
+    mkdir -p "$(dirname "$OUT")"
+    "$DIT_BIN" build "$SRC" "$OUT"
+    ls -lh "$OUT"
+    ;;
+  render)
+    OUT="${1:-build/ditmotion.mp4}"
+    SRC="${2:-src/motion.dt}"
+    BIN="build/ditmotion"
+    mkdir -p "$(dirname "$OUT")" build
+    "$DIT_BIN" build "$SRC" "$BIN"
+    "$BIN" | ffmpeg -y -loglevel error -f image2pipe -framerate 30 -c:v ppm -i - -c:v libx264 -pix_fmt yuv420p -crf 20 "$OUT"
+    echo "rendered: $OUT"
+    ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames -of default=noprint_wrappers=1 "$OUT"
+    ;;
+  preview)
+    VIDEO="${1:-build/ditmotion.mp4}"
+    if [ ! -f "$VIDEO" ]; then
+      "$0" render "$VIDEO"
+    fi
+    mkdir -p build
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,20)" -vframes 1 build/frame_scene1.png
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,50)" -vframes 1 build/frame_scene2.png
+    ffmpeg -y -loglevel error -i "$VIDEO" -vf "select=eq(n\,75)" -vframes 1 build/frame_scene3.png
+    ls -lh build/frame_scene*.png
+    ;;
+  bench)
+    mkdir -p build
+    "$DIT_BIN" build src/motion.dt build/ditmotion
+    SIZE=$(ls -lh build/ditmotion | awk '{print $5}')
+    echo "binary size: $SIZE"
+    /usr/bin/time -p sh -c './build/ditmotion | ffmpeg -y -loglevel error -f image2pipe -framerate 30 -c:v ppm -i - -c:v libx264 -pix_fmt yuv420p -crf 20 build/bench.mp4'
+    ls -lh build/bench.mp4
+    ;;
+  help|*)
+    cat <<'EOF'
+ditmotion — ultra-compact programmatic video engine written in Dit
+
+Usage:
+  ./ditmotion check                  Type & effect check all .dt modules
+  ./ditmotion test                   Run built-in Dit unit tests
+  ./ditmotion build [src] [out]      Compile a .dt composition to a native binary
+  ./ditmotion render [out.mp4] [src] Render deterministic MP4 via ffmpeg
+  ./ditmotion preview [video.mp4]    Extract keyframe PNGs for visual inspection
+  ./ditmotion bench                  Measure binary size and render throughput
+  ./ditmotion help                   Show this help message
+EOF
+    ;;
+esac
