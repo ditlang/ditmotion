@@ -2,7 +2,7 @@
 
 An ultra-compact, deterministic programmatic video **and audio** engine written in **[Dit](https://github.com/ditlang/Dit)** — a systems-language alternative to [HyperFrames](https://github.com/heygen-com/hyperframes).
 
-Instead of writing HTML/CSS/JS and driving headless Chromium + Node.js, **ditmotion** compiles your composition straight to a tiny **native binary (~17–22 KB)** that evaluates every frame and audio sample with pure fixed-point integer math and streams directly into `ffmpeg` to produce MP4 (H.264 + AAC) or GIF output.
+Instead of writing HTML/CSS/JS and driving headless Chromium + Node.js, **ditmotion** compiles your composition straight to a lightweight **native binary** that evaluates every frame and audio sample with pure fixed-point integer math and streams directly into `ffmpeg` to produce MP4 (H.264 + AAC) or GIF output.
 
 ## 32-Second Ditlang Promo Pitch (`examples/ditlang_pitch.dt`)
 
